@@ -1,0 +1,60 @@
+<?php
+require_once __DIR__ . '/includes/seguridad.php';
+require_once __DIR__ . '/includes/conexion.php';
+exigirRol($pdo, ['administrador', 'usuario']);
+// Sirve para agregar (?tipo=...&externo=ID) y para editar (?id=ID) una reseña.
+$titulo = 'Reseña'; $pagina = 'lista'; $nav_modo = 'app';
+include 'includes/header.php';
+$items = items_demo();
+$id = (int)($_GET['id'] ?? 0);
+$editando = $id > 0;
+$it = $items[array_search($id ?: (int)($_GET['externo'] ?? 1), array_column($items, 'id')) ?: 0];
+$nota_actual = $editando ? $it['nota'] : 0;
+$fecha = $editando ? $it['fecha'] : date('Y-m-d');
+?>
+<div class="pagina-cab">
+    <div>
+        <h1><?= $editando ? 'Editar reseña' : 'Agregar a mi lista' ?></h1>
+    </div>
+</div>
+
+<div class="auth" style="align-items:start">
+    <div class="tile" style="max-width:260px">
+        <div class="portada portada-<?= e($it['tipo']) ?>">
+            <span class="portada-inicial" aria-hidden="true"><?= e(mb_substr($it['titulo'], 0, 1)) ?></span>
+            <span class="portada-tipo"><?= e(TIPO_UNO[$it['tipo']]) ?></span>
+        </div>
+        <div class="tile-info">
+            <h3><?= e($it['titulo']) ?></h3>
+            <p class="meta"><?= e($it['anio']) ?> · <?= e($it['genero']) ?></p>
+        </div>
+    </div>
+
+    <form class="form" action="guardar_resena.php" method="post">
+        <input type="hidden" name="csrf" value="<?= e(tokenCsrf()) ?>">
+        <input type="hidden" name="id" value="<?= $id ?>">
+        <fieldset class="campo" style="border:0;padding:0">
+            <legend>Tu calificación</legend>
+            <div class="estrellas-input">
+                <?php for ($i = 5; $i >= 1; $i--): ?>
+                <input type="radio" id="e<?= $i ?>" name="nota" value="<?= $i ?>"<?= $nota_actual === $i ? ' checked' : '' ?> required>
+                <label for="e<?= $i ?>" title="<?= $i ?> estrellas"><span class="sr" hidden><?= $i ?></span>★</label>
+                <?php endfor; ?>
+            </div>
+        </fieldset>
+        <div class="campo">
+            <label for="opinion">Tu opinión</label>
+            <textarea id="opinion" name="opinion" maxlength="1000"><?= $editando ? e($it['opinion']) : '' ?></textarea>
+            <span class="ayuda">Opcional. Máximo 1000 caracteres.</span>
+        </div>
+        <div class="campo">
+            <label for="fecha">Fecha en que lo terminaste</label>
+            <input type="date" id="fecha" name="fecha" value="<?= e($fecha) ?>" max="<?= date('Y-m-d') ?>" required>
+        </div>
+        <div class="fila-botones">
+            <button class="boton" type="submit"><?= $editando ? 'Guardar cambios' : 'Guardar reseña' ?></button>
+            <a class="boton boton-borde" href="mi-lista.php">Cancelar</a>
+        </div>
+    </form>
+</div>
+<?php include 'includes/footer.php'; ?>

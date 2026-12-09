@@ -1,0 +1,60 @@
+<?php
+// Tarjeta de titulo (portada + datos). $acciones=false en la vista de solo lectura.
+function tile(array $it, bool $acciones = true): void { ?>
+    <article class="tile" data-tipo="<?= e($it['tipo']) ?>" data-nota="<?= (int)$it['nota'] ?>"
+             data-genero="<?= e($it['genero']) ?>" data-titulo="<?= e(mb_strtolower($it['titulo'])) ?>">
+        <div class="portada portada-<?= e($it['tipo']) ?>">
+            <span class="portada-inicial" aria-hidden="true"><?= e(mb_substr($it['titulo'], 0, 1)) ?></span>
+            <span class="portada-tipo"><?= e(TIPO_UNO[$it['tipo']]) ?></span>
+        </div>
+        <div class="tile-info">
+            <h3><?= e($it['titulo']) ?></h3>
+            <p class="meta"><?= e($it['anio']) ?> · <?= e($it['genero']) ?></p>
+            <?= estrellas((int)$it['nota']) ?>
+            <?php if (!empty($it['opinion'])): ?><p class="opinion"><?= e($it['opinion']) ?></p><?php endif; ?>
+            <?php if ($acciones): ?>
+            <div class="tile-acciones">
+                <a href="resena.php?id=<?= (int)$it['id'] ?>">Editar</a>
+                <button type="button" class="enlace-peligro" data-abrir-dialogo="dlg-eliminar"
+                        data-titulo="<?= e($it['titulo']) ?>" data-id="<?= (int)$it['id'] ?>">Eliminar</button>
+            </div>
+            <?php endif; ?>
+        </div>
+    </article>
+<?php }
+
+function bloque_resumen(array $r): void { ?>
+    <section class="resumen">
+        <div class="nota-grande">
+            <span class="nota-numero"><?= number_format($r['promedio'], 1) ?></span>
+            <span class="nota-texto">de 5 es tu promedio en <?= (int)$r['total'] ?> títulos</span>
+        </div>
+        <ul class="conteos">
+            <?php foreach (TIPOS as $k => $nombre): ?>
+            <li><strong><?= (int)$r['por_tipo'][$k] ?></strong> <?= e($nombre) ?></li>
+            <?php endforeach; ?>
+        </ul>
+    </section>
+    <section class="dos-col">
+        <div>
+            <h2>Tus favoritos</h2>
+            <ol class="top-lista">
+                <?php foreach ($r['favoritos'] as $f): ?>
+                <li><span class="top-titulo"><?= e($f['titulo']) ?></span>
+                    <span class="meta"><?= e(TIPO_UNO[$f['tipo']]) ?>, <?= e($f['anio']) ?></span>
+                    <?= estrellas((int)$f['nota']) ?></li>
+                <?php endforeach; ?>
+            </ol>
+        </div>
+        <div>
+            <h2>Géneros que más repites</h2>
+            <?php $max = max($r['generos'] ?: [1]); foreach ($r['generos'] as $g => $n): ?>
+            <div class="barra-fila">
+                <span><?= e($g) ?></span>
+                <div class="barra"><div style="width: <?= round($n / $max * 100) ?>%"></div></div>
+                <span class="meta"><?= (int)$n ?></span>
+            </div>
+            <?php endforeach; ?>
+        </div>
+    </section>
+<?php }
