@@ -55,13 +55,9 @@ p + p { margin-top: .75rem; }
 .enlace-peligro:hover { text-decoration: underline; }
 
 /* Inicio */
-.hero { display: grid; grid-template-columns: 1.1fr .9fr; gap: 3.5rem; align-items: center; padding: 2rem 0 4rem; }
+.hero { display: grid; grid-template-columns: 1fr; gap: 3.5rem; align-items: center; padding: 2rem 0 4rem; }
 .hero p.lead { font-size: 1.2rem; color: #cfcfcf; max-width: 34em; margin: 1.5rem 0 2rem; }
 .hero-botones { display: flex; gap: 1rem; flex-wrap: wrap; }
-.registro-vivo { background: var(--carbon); border: 1px solid var(--linea); border-left: 4px solid var(--naranja); border-radius: var(--radio); padding: .5rem 1.25rem; }
-.registro-vivo li { list-style: none; display: grid; grid-template-columns: 1fr auto; gap: .1rem 1rem; padding: .9rem 0; border-bottom: 1px solid var(--linea); }
-.registro-vivo li:last-child { border: 0; }
-.registro-vivo .t { font-weight: 600; }
 .seccion { padding: 3rem 0; border-top: 1px solid var(--linea); }
 .tres-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
 .tres-col p { color: #c4c4c4; }
@@ -120,6 +116,9 @@ textarea { resize: vertical; min-height: 120px; }
 .portada-pelicula { background: linear-gradient(160deg, var(--naranja) 0%, #8a3a00 100%); color: #000; }
 .portada-juego { background: linear-gradient(160deg, #262626 0%, #000 100%); color: var(--naranja); }
 .portada-libro { background: linear-gradient(160deg, #e9e4da 0%, #8c8678 100%); color: #000; }
+.portada-serie { background: linear-gradient(160deg, #3a3a3a 0%, #121212 100%); color: var(--naranja-claro); }
+.portada-anime { background: linear-gradient(160deg, var(--texto) 0%, var(--naranja-claro) 100%); color: #000; }
+.portada-novela_visual { background: linear-gradient(160deg, #3d1f00 0%, #000 100%); color: var(--naranja-claro); }
 .tile-info { display: grid; gap: .2rem; }
 .tile-info .opinion { color: #c4c4c4; font-size: .9rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin-top: .35rem; }
 .tile-acciones { display: flex; gap: 1rem; margin-top: .5rem; font-size: .9rem; }

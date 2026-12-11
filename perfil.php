@@ -5,7 +5,7 @@ exigirRol($pdo, ['administrador', 'usuario']);
 $titulo = 'Perfil'; $pagina = 'perfil'; $nav_modo = 'app';
 include 'includes/header.php';
 $nombre = $_SESSION['nombre'] ?? 'Invitado';
-$items = items_demo(); // TODO: datos reales desde PostgreSQL
+$items = items_usuario();
 $r = resumen($items);
 ?>
 <div class="perfil-cab">
@@ -18,8 +18,16 @@ $r = resumen($items);
 
 <?php bloque_resumen($r); ?>
 
+<?php if ($items): ?>
 <h2>Agregado recientemente</h2>
 <div class="grilla">
     <?php foreach (array_slice($items, 0, 4) as $it) tile($it, false); ?>
 </div>
+<?php else: ?>
+<div class="vacio">
+    <h2>Aún no hay nada por aquí</h2>
+    <p>Cuando agregues títulos a tu lista, tu resumen aparecerá aquí.</p>
+    <a class="boton" href="buscar.php">Agregar título</a>
+</div>
+<?php endif; ?>
 <?php include 'includes/footer.php'; ?>

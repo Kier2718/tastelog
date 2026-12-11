@@ -6,13 +6,14 @@ $titulo = 'Buscar'; $pagina = 'buscar'; $nav_modo = 'app';
 include 'includes/header.php';
 $q = trim($_GET['q'] ?? '');
 $tipo = $_GET['tipo'] ?? 'pelicula';
-// TODO: consultar la API externa según $tipo (TMDB para películas, RAWG para juegos, Open Library para libros).
-$resultados = $q !== '' ? array_slice(items_demo(), 0, 6) : [];
+if (!isset(TIPOS[$tipo])) $tipo = 'pelicula';
+// TODO: consultar la API externa según $tipo (TMDB para películas y series, AniList para anime, RAWG para juegos, Open Library para libros, VNDB para novelas visuales).
+$resultados = []; // sin datos de ejemplo hasta conectar las APIs
 ?>
 <div class="pagina-cab">
     <div>
         <h1>Buscar títulos</h1>
-        <p>Encuentra una película, un juego o un libro para agregarlo a tu lista.</p>
+        <p>Encuentra una película, serie, anime, juego, libro o novela visual para agregarlo a tu lista.</p>
     </div>
 </div>
 

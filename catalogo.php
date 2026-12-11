@@ -10,7 +10,7 @@ include 'includes/header.php';
 <div class="pagina-cab">
     <div>
         <h1>Agregar al catálogo</h1>
-        <p>Suma una película, un juego o un libro para que los usuarios lo encuentren al buscar.</p>
+        <p>Suma una película, serie, anime, juego, libro o novela visual para que los usuarios lo encuentren al buscar.</p>
     </div>
 </div>
 

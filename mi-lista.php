@@ -4,7 +4,7 @@ require_once __DIR__ . '/includes/conexion.php';
 exigirRol($pdo, ['administrador', 'usuario']);
 $titulo = 'Mi lista'; $pagina = 'lista'; $nav_modo = 'app';
 include 'includes/header.php';
-$items = items_demo(); // TODO: SELECT de la lista del usuario en PostgreSQL
+$items = items_usuario();
 $generos = array_unique(array_column($items, 'genero')); sort($generos);
 ?>
 <div class="pagina-cab">
@@ -18,6 +18,13 @@ $generos = array_unique(array_column($items, 'genero')); sort($generos);
     </div>
 </div>
 
+<?php if (!$items): ?>
+<div class="vacio">
+    <h2>Tu lista está vacía</h2>
+    <p>Busca una película, serie, anime, juego, libro o novela visual para empezar.</p>
+    <a class="boton" href="buscar.php">Agregar título</a>
+</div>
+<?php else: ?>
 <div class="filtros">
     <div class="chips" role="group" aria-label="Filtrar por tipo">
         <button class="chip" type="button" data-tipo="todos" aria-pressed="true">Todo</button>
@@ -44,6 +51,8 @@ $generos = array_unique(array_column($items, 'genero')); sort($generos);
     <h2>Nada coincide con esos filtros</h2>
     <p>Prueba con otra calificación, otro género o un texto distinto.</p>
 </div>
+
+<?php endif; ?>
 
 <dialog id="dlg-eliminar" aria-labelledby="dlg-titulo">
     <form method="post" action="eliminar.php">

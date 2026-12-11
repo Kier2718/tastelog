@@ -5,7 +5,7 @@ include 'includes/header.php';
 $token = $_GET['t'] ?? '';
 $valido = true; // TODO: comprobar $token contra la base de datos (y que no esté revocado)
 $nombre = 'Gerson';
-$items = items_demo();
+$items = items_usuario(); // TODO: títulos del dueño del token
 $r = resumen($items);
 ?>
 <?php if (!$valido): ?>
@@ -26,8 +26,12 @@ $r = resumen($items);
     <?php bloque_resumen($r); ?>
 
     <h2>Toda su lista</h2>
+    <?php if ($items): ?>
     <div class="grilla">
         <?php foreach ($items as $it) tile($it, false); ?>
     </div>
+    <?php else: ?>
+    <div class="vacio"><h2>Esta lista aún está vacía</h2></div>
+    <?php endif; ?>
 <?php endif; ?>
 <?php include 'includes/footer.php'; ?>

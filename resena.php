@@ -5,10 +5,18 @@ exigirRol($pdo, ['administrador', 'usuario']);
 // Sirve para agregar (?tipo=...&externo=ID) y para editar (?id=ID) una reseña.
 $titulo = 'Reseña'; $pagina = 'lista'; $nav_modo = 'app';
 include 'includes/header.php';
-$items = items_demo();
+$items = items_usuario();
 $id = (int)($_GET['id'] ?? 0);
 $editando = $id > 0;
-$it = $items[array_search($id ?: (int)($_GET['externo'] ?? 1), array_column($items, 'id')) ?: 0];
+$idx = array_search($id ?: (int)($_GET['externo'] ?? 0), array_column($items, 'id'), true);
+$it = $idx === false ? null : $items[$idx];
+if ($it === null): ?>
+<div class="vacio">
+    <h2>No encontramos ese título</h2>
+    <p>Búscalo de nuevo para agregarlo a tu lista.</p>
+    <a class="boton" href="buscar.php">Buscar títulos</a>
+</div>
+<?php include 'includes/footer.php'; return; endif;
 $nota_actual = $editando ? $it['nota'] : 0;
 $fecha = $editando ? $it['fecha'] : date('Y-m-d');
 ?>
