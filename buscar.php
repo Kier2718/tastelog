@@ -1,14 +1,14 @@
 <?php
 require_once __DIR__ . '/includes/seguridad.php';
 require_once __DIR__ . '/includes/conexion.php';
+require_once __DIR__ . '/includes/consultas.php';
 exigirRol($pdo, ['administrador', 'usuario']);
 $titulo = 'Buscar'; $pagina = 'buscar'; $nav_modo = 'app';
 include 'includes/header.php';
 $q = trim($_GET['q'] ?? '');
 $tipo = $_GET['tipo'] ?? 'pelicula';
 if (!isset(TIPOS[$tipo])) $tipo = 'pelicula';
-// TODO: consultar la API externa según $tipo (TMDB para películas y series, AniList para anime, RAWG para juegos, Open Library para libros, VNDB para novelas visuales).
-$resultados = []; // sin datos de ejemplo hasta conectar las APIs
+$resultados = $q !== '' ? buscar_catalogo($pdo, $tipo, $q) : []; // catálogo propio (lo llenan los administradores)
 ?>
 <div class="pagina-cab">
     <div>

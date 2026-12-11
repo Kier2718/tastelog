@@ -14,3 +14,37 @@ CREATE TABLE usuarios (
 
 -- Correo único sin distinguir mayúsculas
 CREATE UNIQUE INDEX usuarios_correo_uq ON usuarios (lower(correo));
+
+-- ---------------------------------------------------------------------------
+-- Catálogo de títulos y reseñas de cada usuario
+-- ---------------------------------------------------------------------------
+
+CREATE TYPE tipo_titulo AS ENUM ('pelicula', 'serie', 'anime', 'juego', 'libro', 'novela_visual');
+
+-- Catálogo compartido: lo llenan los administradores (catalogo.php) y lo consultan todos al buscar.
+CREATE TABLE titulos (
+    id         BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    tipo       tipo_titulo  NOT NULL,
+    titulo     VARCHAR(200) NOT NULL,
+    anio       SMALLINT     NOT NULL CHECK (anio BETWEEN 1000 AND 9999),
+    genero     VARCHAR(60)  NOT NULL,
+    portada    VARCHAR(500),
+    creado_en  TIMESTAMPTZ  NOT NULL DEFAULT now()
+);
+
+-- Evita duplicados en el catálogo (mismo tipo, título y año, sin distinguir mayúsculas)
+CREATE UNIQUE INDEX titulos_unico_uq ON titulos (tipo, lower(titulo), anio);
+
+-- Una reseña = la calificación de un usuario a un título
+CREATE TABLE resenas (
+    id          BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    usuario_id  BIGINT        NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+    titulo_id   BIGINT        NOT NULL REFERENCES titulos(id)  ON DELETE CASCADE,
+    nota        SMALLINT      NOT NULL CHECK (nota BETWEEN 1 AND 5),
+    opinion     VARCHAR(1000),
+    fecha       DATE          NOT NULL,
+    creado_en   TIMESTAMPTZ   NOT NULL DEFAULT now(),
+    UNIQUE (usuario_id, titulo_id)   -- un usuario no reseña dos veces el mismo título
+);
+
+CREATE INDEX resenas_usuario_idx ON resenas (usuario_id, fecha DESC);

@@ -3,13 +3,23 @@ require_once __DIR__ . '/includes/seguridad.php';
 require_once __DIR__ . '/includes/conexion.php';
 exigirRol($pdo, ['administrador', 'usuario']);
 // Sirve para agregar (?tipo=...&externo=ID) y para editar (?id=ID) una reseña.
-$titulo = 'Reseña'; $pagina = 'lista'; $nav_modo = 'app';
-include 'includes/header.php';
-$items = items_usuario();
+require_once __DIR__ . '/includes/consultas.php';
+$uid = (int)$_SESSION['usuario_id'];
 $id = (int)($_GET['id'] ?? 0);
 $editando = $id > 0;
-$idx = array_search($id ?: (int)($_GET['externo'] ?? 0), array_column($items, 'id'), true);
-$it = $idx === false ? null : $items[$idx];
+if ($editando) {
+    $it = resena_usuario($pdo, $uid, $id);
+} else {
+    $it = titulo_catalogo($pdo, (int)($_GET['externo'] ?? 0));
+    if ($it) {
+        // Si ya lo reseñó, se edita la reseña existente en vez de crear una duplicada.
+        $existente = resena_id_de_titulo($pdo, $uid, $it['id']);
+        if ($existente) { header('Location: resena.php?id=' . $existente); exit; }
+        $it += ['titulo_id' => $it['id'], 'nota' => 0, 'fecha' => date('Y-m-d'), 'opinion' => ''];
+    }
+}
+$titulo = 'Reseña'; $pagina = 'lista'; $nav_modo = 'app';
+include 'includes/header.php';
 if ($it === null): ?>
 <div class="vacio">
     <h2>No encontramos ese título</h2>
@@ -17,8 +27,8 @@ if ($it === null): ?>
     <a class="boton" href="buscar.php">Buscar títulos</a>
 </div>
 <?php include 'includes/footer.php'; return; endif;
-$nota_actual = $editando ? $it['nota'] : 0;
-$fecha = $editando ? $it['fecha'] : date('Y-m-d');
+$nota_actual = $it['nota'];
+$fecha = $it['fecha'];
 ?>
 <div class="pagina-cab">
     <div>
@@ -41,6 +51,7 @@ $fecha = $editando ? $it['fecha'] : date('Y-m-d');
     <form class="form" action="guardar_resena.php" method="post">
         <input type="hidden" name="csrf" value="<?= e(tokenCsrf()) ?>">
         <input type="hidden" name="id" value="<?= $id ?>">
+        <input type="hidden" name="titulo_id" value="<?= (int)$it['titulo_id'] ?>">
         <fieldset class="campo" style="border:0;padding:0">
             <legend>Tu calificación</legend>
             <div class="estrellas-input">
@@ -52,7 +63,7 @@ $fecha = $editando ? $it['fecha'] : date('Y-m-d');
         </fieldset>
         <div class="campo">
             <label for="opinion">Tu opinión</label>
-            <textarea id="opinion" name="opinion" maxlength="1000"><?= $editando ? e($it['opinion']) : '' ?></textarea>
+            <textarea id="opinion" name="opinion" maxlength="1000"><?= e($it['opinion']) ?></textarea>
             <span class="ayuda">Opcional. Máximo 1000 caracteres.</span>
         </div>
         <div class="campo">

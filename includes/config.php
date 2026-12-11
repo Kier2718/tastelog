@@ -1,5 +1,5 @@
 <?php
-// Constantes del sitio y funciones de resumen. Reemplaza items_usuario() por consultas a PostgreSQL.
+// Constantes del sitio y funciones de resumen. Las consultas a PostgreSQL están en consultas.php.
 require_once __DIR__ . '/seguridad.php';
 
 const TIPOS = [
@@ -23,12 +23,6 @@ function estrellas(int $n): string {
     $n = max(0, min(5, $n));
     return '<span class="estrellas" aria-label="' . $n . ' de 5 estrellas">'
          . str_repeat('★', $n) . '<span class="vacia">' . str_repeat('★', 5 - $n) . '</span></span>';
-}
-
-// Títulos de la lista del usuario. Sin datos de ejemplo: devuelve [] hasta conectar PostgreSQL.
-// Cada elemento: id, tipo (clave de TIPOS), titulo, anio, genero, nota (1-5), fecha (Y-m-d), opinion.
-function items_usuario(): array {
-    return []; // TODO: SELECT de los títulos del usuario en PostgreSQL
 }
 
 function resumen(array $items): array {

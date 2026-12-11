@@ -5,7 +5,7 @@ include 'includes/header.php';
 $token = $_GET['t'] ?? '';
 $valido = true; // TODO: comprobar $token contra la base de datos (y que no esté revocado)
 $nombre = 'Gerson';
-$items = items_usuario(); // TODO: títulos del dueño del token
+$items = []; // TODO: buscar al dueño del token y usar items_usuario($pdo, $duenoId)
 $r = resumen($items);
 ?>
 <?php if (!$valido): ?>

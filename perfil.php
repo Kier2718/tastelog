@@ -1,11 +1,12 @@
 <?php
 require_once __DIR__ . '/includes/seguridad.php';
 require_once __DIR__ . '/includes/conexion.php';
+require_once __DIR__ . '/includes/consultas.php';
 exigirRol($pdo, ['administrador', 'usuario']);
 $titulo = 'Perfil'; $pagina = 'perfil'; $nav_modo = 'app';
 include 'includes/header.php';
 $nombre = $_SESSION['nombre'] ?? 'Invitado';
-$items = items_usuario();
+$items = items_usuario($pdo, (int)$_SESSION['usuario_id']);
 $r = resumen($items);
 ?>
 <div class="perfil-cab">
