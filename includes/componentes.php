@@ -1,15 +1,18 @@
 <?php
 // Tarjeta de titulo (portada + datos). $acciones=false en la vista de solo lectura.
+// Géneros de un título como texto: "Acción, Ciencia ficción"
+function generos_texto(array $it): string { return implode(', ', $it['generos']); }
+
 function tile(array $it, bool $acciones = true): void { ?>
     <article class="tile" data-tipo="<?= e($it['tipo']) ?>" data-nota="<?= (int)$it['nota'] ?>"
-             data-genero="<?= e($it['genero']) ?>" data-titulo="<?= e(mb_strtolower($it['titulo'])) ?>">
+             data-generos="<?= e(json_encode($it['generos'], JSON_UNESCAPED_UNICODE)) ?>" data-titulo="<?= e(mb_strtolower($it['titulo'])) ?>">
         <div class="portada portada-<?= e($it['tipo']) ?>">
             <span class="portada-inicial" aria-hidden="true"><?= e(mb_substr($it['titulo'], 0, 1)) ?></span>
             <span class="portada-tipo"><?= e(TIPO_UNO[$it['tipo']]) ?></span>
         </div>
         <div class="tile-info">
             <h3><?= e($it['titulo']) ?></h3>
-            <p class="meta"><?= e($it['anio']) ?> · <?= e($it['genero']) ?></p>
+            <p class="meta"><?= e($it['anio']) ?> · <?= e(generos_texto($it)) ?></p>
             <?= estrellas((int)$it['nota']) ?>
             <?php if (!empty($it['opinion'])): ?><p class="opinion"><?= e($it['opinion']) ?></p><?php endif; ?>
             <?php if ($acciones): ?>

@@ -31,8 +31,9 @@ include 'includes/header.php';
         <input type="text" id="anio" name="anio" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required>
     </div>
     <div class="campo">
-        <label for="genero">Género</label>
-        <input type="text" id="genero" name="genero" maxlength="60" required>
+        <label for="generos">Géneros</label>
+        <input type="text" id="generos" name="generos" maxlength="300" required>
+        <span class="ayuda">Separa varios géneros con comas. Ejemplo: Acción, Ciencia ficción.</span>
     </div>
     <div class="campo">
         <label for="portada">Dirección de la portada</label>

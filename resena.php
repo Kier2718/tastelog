@@ -44,7 +44,7 @@ $fecha = $it['fecha'];
         </div>
         <div class="tile-info">
             <h3><?= e($it['titulo']) ?></h3>
-            <p class="meta"><?= e($it['anio']) ?> · <?= e($it['genero']) ?></p>
+            <p class="meta"><?= e($it['anio']) ?> · <?= e(generos_texto($it)) ?></p>
         </div>
     </div>
 

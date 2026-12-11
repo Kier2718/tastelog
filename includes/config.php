@@ -32,7 +32,7 @@ function resumen(array $items): array {
     $generos = [];
     foreach ($items as $it) {
         if (isset($por_tipo[$it['tipo']])) $por_tipo[$it['tipo']]++;
-        $generos[$it['genero']] = ($generos[$it['genero']] ?? 0) + 1;
+        foreach ($it['generos'] as $g) $generos[$g] = ($generos[$g] ?? 0) + 1;
     }
     arsort($generos);
     $fav = $items;

@@ -1,11 +1,11 @@
 <?php
 // Consultas a PostgreSQL. Devuelven filas con el formato que esperan tile() y resumen():
-// id, tipo, titulo, anio, genero, portada, nota, fecha, opinion.
+// id, tipo, titulo, anio, generos (lista de textos), portada, nota, fecha, opinion.
 
 // Todas las reseñas de un usuario, la más reciente primero.
 function items_usuario(PDO $pdo, int $usuarioId): array {
     $s = $pdo->prepare(
-        'SELECT r.id, r.titulo_id, t.tipo::text AS tipo, t.titulo, t.anio, t.genero, t.portada,
+        'SELECT r.id, r.titulo_id, t.tipo::text AS tipo, t.titulo, t.anio, to_json(t.generos) AS generos, t.portada,
                 r.nota, r.fecha, COALESCE(r.opinion, \'\') AS opinion
            FROM resenas r
            JOIN titulos t ON t.id = r.titulo_id
@@ -19,7 +19,7 @@ function items_usuario(PDO $pdo, int $usuarioId): array {
 // Una reseña, solo si pertenece al usuario (así nadie edita la reseña de otro cambiando el id).
 function resena_usuario(PDO $pdo, int $usuarioId, int $resenaId): ?array {
     $s = $pdo->prepare(
-        'SELECT r.id, r.titulo_id, t.tipo::text AS tipo, t.titulo, t.anio, t.genero, t.portada,
+        'SELECT r.id, r.titulo_id, t.tipo::text AS tipo, t.titulo, t.anio, to_json(t.generos) AS generos, t.portada,
                 r.nota, r.fecha, COALESCE(r.opinion, \'\') AS opinion
            FROM resenas r
            JOIN titulos t ON t.id = r.titulo_id
@@ -40,7 +40,7 @@ function resena_id_de_titulo(PDO $pdo, int $usuarioId, int $tituloId): ?int {
 
 // Un título del catálogo por id.
 function titulo_catalogo(PDO $pdo, int $tituloId): ?array {
-    $s = $pdo->prepare('SELECT id, tipo::text AS tipo, titulo, anio, genero, portada FROM titulos WHERE id = ?');
+    $s = $pdo->prepare('SELECT id, tipo::text AS tipo, titulo, anio, to_json(generos) AS generos, portada FROM titulos WHERE id = ?');
     $s->execute([$tituloId]);
     $f = $s->fetch(PDO::FETCH_ASSOC);
     return $f ? fila_titulo($f) : null;
@@ -51,7 +51,7 @@ function titulo_catalogo(PDO $pdo, int $tituloId): ?array {
 function buscar_catalogo(PDO $pdo, string $tipo, string $q, int $limite = 24): array {
     $like = '%' . strtr($q, ['\\' => '\\\\', '%' => '\\%', '_' => '\\_']) . '%';
     $s = $pdo->prepare(
-        'SELECT id, tipo::text AS tipo, titulo, anio, genero, portada
+        'SELECT id, tipo::text AS tipo, titulo, anio, to_json(generos) AS generos, portada
            FROM titulos
           WHERE tipo = ?::tipo_titulo AND titulo ILIKE ?
           ORDER BY (lower(titulo) = lower(?)) DESC, titulo
@@ -64,7 +64,7 @@ function buscar_catalogo(PDO $pdo, string $tipo, string $q, int $limite = 24): a
 function fila_titulo(array $f): array {
     return [
         'id' => (int)$f['id'], 'tipo' => $f['tipo'], 'titulo' => $f['titulo'],
-        'anio' => (int)$f['anio'], 'genero' => $f['genero'], 'portada' => $f['portada'] ?? null,
+        'anio' => (int)$f['anio'], 'generos' => json_decode($f['generos'], true) ?: [], 'portada' => $f['portada'] ?? null,
     ];
 }
 
@@ -73,4 +73,18 @@ function fila_resena(array $f): array {
         'titulo_id' => (int)$f['titulo_id'], 'nota' => (int)$f['nota'],
         'fecha' => $f['fecha'], 'opinion' => (string)$f['opinion'],
     ];
+}
+
+// Convierte el texto del formulario ("Acción, Ciencia ficción") en una lista limpia:
+// sin vacíos, sin repetidos (sin distinguir mayúsculas) y con cada género de máximo 60 caracteres.
+// Para guardarla en PostgreSQL pasa json_encode($lista) y conviértela en la consulta:
+//   INSERT INTO titulos (..., generos) VALUES (..., ARRAY(SELECT jsonb_array_elements_text(?::jsonb)))
+function parsear_generos(string $texto): array {
+    $vistos = [];
+    foreach (explode(',', $texto) as $g) {
+        $g = trim(preg_replace('/\s+/u', ' ', $g));
+        if ($g === '' || mb_strlen($g) > 60) continue;
+        $vistos[mb_strtolower($g)] ??= $g;
+    }
+    return array_values($vistos);
 }

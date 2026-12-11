@@ -1,2 +1,3 @@
 config.local.php
 tastelog-database-queries.patch
+tastelog-generos-array.patch

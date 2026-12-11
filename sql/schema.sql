@@ -27,7 +27,8 @@ CREATE TABLE titulos (
     tipo       tipo_titulo  NOT NULL,
     titulo     VARCHAR(200) NOT NULL,
     anio       SMALLINT     NOT NULL CHECK (anio BETWEEN 1000 AND 9999),
-    genero     VARCHAR(60)  NOT NULL,
+    generos    VARCHAR(60)[] NOT NULL
+               CHECK (cardinality(generos) >= 1 AND array_position(generos, NULL) IS NULL),  -- uno o más géneros
     portada    VARCHAR(500),
     creado_en  TIMESTAMPTZ  NOT NULL DEFAULT now()
 );

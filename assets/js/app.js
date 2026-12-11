@@ -26,7 +26,7 @@ document.addEventListener('DOMContentLoaded', () => {
             tiles.forEach(t => {
                 const ok = (tipo === 'todos' || t.dataset.tipo === tipo)
                     && (+t.dataset.nota >= +nota.value)
-                    && (!genero.value || t.dataset.genero === genero.value)
+                    && (!genero.value || JSON.parse(t.dataset.generos || '[]').includes(genero.value))
                     && (!q || t.dataset.titulo.includes(q));
                 t.hidden = !ok;
                 if (ok) visibles++;
