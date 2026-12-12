@@ -118,7 +118,6 @@ textarea { resize: vertical; min-height: 120px; }
 .portada-libro { background: linear-gradient(160deg, #e9e4da 0%, #8c8678 100%); color: #000; }
 .portada-serie { background: linear-gradient(160deg, #3a3a3a 0%, #121212 100%); color: var(--naranja-claro); }
 .portada-anime { background: linear-gradient(160deg, var(--texto) 0%, var(--naranja-claro) 100%); color: #000; }
-.portada-novela_visual { background: linear-gradient(160deg, #3d1f00 0%, #000 100%); color: var(--naranja-claro); }
 .tile-info { display: grid; gap: .2rem; }
 .tile-info .descripcion { color: var(--apagado); font-size: .875rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin-top: .35rem; }
 .tile-info .descripcion-completa { display: block; -webkit-line-clamp: unset; overflow: visible; }

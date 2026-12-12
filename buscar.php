@@ -13,7 +13,7 @@ $resultados = $q !== '' ? buscar_catalogo($pdo, $tipo, $q) : []; // catálogo pr
 <div class="pagina-cab">
     <div>
         <h1>Buscar títulos</h1>
-        <p>Encuentra una película, serie, anime, juego, libro o novela visual para agregarlo a tu lista.</p>
+        <p>Encuentra una película, serie, anime, juego o libro para agregarlo a tu lista.</p>
     </div>
 </div>
 

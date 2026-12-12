@@ -1,6 +1,6 @@
 # TasteLog
 
-Aplicación web en PHP para llevar un registro de lo que ves, juegas y lees: películas, series, anime, juegos, libros y novelas visuales. Permite crear un catálogo, escribir reseñas con calificación de 1 a 5 estrellas, buscar títulos, exportar tu lista y compartirla mediante un enlace de solo lectura.
+Aplicación web en PHP para llevar un registro de lo que ves, juegas y lees: películas, series, anime, juegos y libros. Permite crear un catálogo, escribir reseñas con calificación de 1 a 5 estrellas, buscar títulos, exportar tu lista y compartirla mediante un enlace de solo lectura.
 
 🌐 **Versión desplegada:** https://tastelog-4yji.onrender.com/index.php
 

@@ -25,7 +25,7 @@ uasort($generos, 'strcasecmp');
 <?php if (!$items): ?>
 <div class="vacio">
     <h2>Tu lista está vacía</h2>
-    <p>Busca una película, serie, anime, juego, libro o novela visual para empezar.</p>
+    <p>Busca una película, serie, anime, juego o libro para empezar.</p>
     <a class="boton" href="buscar.php">Agregar título</a>
 </div>
 <?php else: ?>

@@ -8,7 +8,6 @@ const TIPOS = [
     'anime'          => 'Anime',
     'juego'          => 'Juegos',
     'libro'          => 'Libros',
-    'novela_visual'  => 'Novelas visuales',
 ];
 const TIPO_UNO = [
     'pelicula'       => 'Película',
@@ -16,7 +15,6 @@ const TIPO_UNO = [
     'anime'          => 'Anime',
     'juego'          => 'Juego',
     'libro'          => 'Libro',
-    'novela_visual'  => 'Novela visual',
 ];
 
 function estrellas(int $n): string {

@@ -19,7 +19,7 @@ CREATE UNIQUE INDEX usuarios_correo_uq ON usuarios (lower(correo));
 -- Catálogo de títulos y reseñas de cada usuario
 -- ---------------------------------------------------------------------------
 
-CREATE TYPE tipo_titulo AS ENUM ('pelicula', 'serie', 'anime', 'juego', 'libro', 'novela_visual');
+CREATE TYPE tipo_titulo AS ENUM ('pelicula', 'serie', 'anime', 'juego', 'libro');
 
 -- Catálogo compartido: lo llenan los administradores (catalogo.php) y lo consultan todos al buscar.
 CREATE TABLE titulos (
