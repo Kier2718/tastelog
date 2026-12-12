@@ -20,13 +20,21 @@ document.addEventListener('DOMContentLoaded', () => {
         const vacio = document.getElementById('sin-resultados');
         let tipo = 'todos';
 
+        // Normaliza para comparar: sin espacios sobrantes (incluye nbsp) y sin distinguir mayúsculas.
+        const norm = x => String(x).replace(/\s+/g, ' ').trim().toLowerCase();
+        const tieneGenero = (t, g) => {
+            try { return JSON.parse(t.dataset.generos || '[]').some(x => norm(x) === g); }
+            catch { return false; }
+        };
+
         const aplicar = () => {
             const q = (buscar.value || '').trim().toLowerCase();
+            const g = genero ? norm(genero.value) : '';
             let visibles = 0;
             tiles.forEach(t => {
                 const ok = (tipo === 'todos' || t.dataset.tipo === tipo)
                     && (+t.dataset.nota >= +nota.value)
-                    && (!genero.value || JSON.parse(t.dataset.generos || '[]').includes(genero.value))
+                    && (!g || tieneGenero(t, g))
                     && (!q || t.dataset.titulo.includes(q));
                 t.hidden = !ok;
                 if (ok) visibles++;
@@ -66,3 +74,17 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('dialog [data-cerrar]').forEach(b =>
         b.addEventListener('click', () => b.closest('dialog').close()));
 });
+
+// Portadas: si una imagen no carga, se quita y queda la inicial del título.
+(function () {
+    const quitar = img => img.remove();
+    document.addEventListener('error', e => {
+        if (e.target.matches && e.target.matches('img.portada-img')) quitar(e.target);
+    }, true);
+    document.addEventListener('DOMContentLoaded', () => {
+        // Las que fallaron antes de que este script se ejecutara
+        document.querySelectorAll('img.portada-img').forEach(img => {
+            if (img.complete && img.naturalWidth === 0) quitar(img);
+        });
+    });
+})();

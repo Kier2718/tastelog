@@ -61,10 +61,22 @@ function buscar_catalogo(PDO $pdo, string $tipo, string $q, int $limite = 24): a
     return array_map('fila_titulo', $s->fetchAll(PDO::FETCH_ASSOC));
 }
 
+// Limpia una lista de géneros leída de la BD: recorta espacios (incluidos los no separables),
+// colapsa espacios internos, quita vacíos y repetidos (sin distinguir mayúsculas).
+function limpiar_generos($lista): array {
+    $vistos = [];
+    foreach ((array)$lista as $g) {
+        $g = trim(preg_replace('/[\s\x{00A0}]+/u', ' ', (string)$g));
+        if ($g === '') continue;
+        $vistos[mb_strtolower($g)] ??= $g;
+    }
+    return array_values($vistos);
+}
+
 function fila_titulo(array $f): array {
     return [
         'id' => (int)$f['id'], 'tipo' => $f['tipo'], 'titulo' => $f['titulo'],
-        'anio' => (int)$f['anio'], 'generos' => json_decode($f['generos'], true) ?: [], 'portada' => $f['portada'] ?? null,
+        'anio' => (int)$f['anio'], 'generos' => limpiar_generos(json_decode($f['generos'] ?? 'null', true) ?: []), 'portada' => $f['portada'] ?? null,
         'descripcion' => (string)($f['descripcion'] ?? ''),
     ];
 }

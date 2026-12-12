@@ -41,10 +41,7 @@ $resultados = $q !== '' ? buscar_catalogo($pdo, $tipo, $q) : []; // catálogo pr
     <div class="grilla">
         <?php foreach ($resultados as $it): ?>
         <article class="tile">
-            <div class="portada portada-<?= e($it['tipo']) ?>">
-                <span class="portada-inicial" aria-hidden="true"><?= e(mb_substr($it['titulo'], 0, 1)) ?></span>
-                <span class="portada-tipo"><?= e(TIPO_UNO[$it['tipo']]) ?></span>
-            </div>
+            <?= portada_html($it) ?>
             <div class="tile-info">
                 <h3><?= e($it['titulo']) ?></h3>
                 <p class="meta"><?= e($it['anio']) ?> · <?= e(generos_texto($it)) ?></p>

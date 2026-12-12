@@ -6,7 +6,10 @@ exigirRol($pdo, ['administrador', 'usuario']);
 $titulo = 'Mi lista'; $pagina = 'lista'; $nav_modo = 'app';
 include 'includes/header.php';
 $items = items_usuario($pdo, (int)$_SESSION['usuario_id']);
-$generos = array_unique(array_merge(...array_column($items, 'generos'))); sort($generos);
+// Géneros únicos (sin distinguir mayúsculas), ordenados; la clave es el valor que usa el filtro.
+$generos = [];
+foreach ($items as $it) foreach ($it['generos'] as $g) $generos[mb_strtolower($g)] ??= $g;
+uasort($generos, 'strcasecmp');
 ?>
 <div class="pagina-cab">
     <div>
@@ -40,7 +43,7 @@ $generos = array_unique(array_merge(...array_column($items, 'generos'))); sort($
     </select>
     <select id="f-genero" aria-label="Género">
         <option value="">Todos los géneros</option>
-        <?php foreach ($generos as $g): ?><option><?= e($g) ?></option><?php endforeach; ?>
+        <?php foreach ($generos as $clave => $g): ?><option value="<?= e($clave) ?>"><?= e($g) ?></option><?php endforeach; ?>
     </select>
 </div>
 

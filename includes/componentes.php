@@ -3,13 +3,25 @@
 // Géneros de un título como texto: "Acción, Ciencia ficción"
 function generos_texto(array $it): string { return implode(', ', $it['generos']); }
 
+// Portada de un título: recuadro con la inicial y, si hay enlace, la imagen encima.
+// Si la imagen no carga, app.js la quita y queda la inicial.
+function portada_html(array $it): string {
+    $img = '';
+    if (!empty($it['portada'])) {
+        $img = '<img class="portada-img" src="' . e($it['portada']) . '" alt="Portada de ' . e($it['titulo']) . '"'
+             . ' loading="lazy" decoding="async" referrerpolicy="no-referrer">';
+    }
+    return '<div class="portada portada-' . e($it['tipo']) . '">'
+         . '<span class="portada-inicial" aria-hidden="true">' . e(mb_substr($it['titulo'], 0, 1)) . '</span>'
+         . $img
+         . '<span class="portada-tipo">' . e(TIPO_UNO[$it['tipo']]) . '</span>'
+         . '</div>';
+}
+
 function tile(array $it, bool $acciones = true): void { ?>
     <article class="tile" data-tipo="<?= e($it['tipo']) ?>" data-nota="<?= (int)$it['nota'] ?>"
              data-generos="<?= e(json_encode($it['generos'], JSON_UNESCAPED_UNICODE)) ?>" data-titulo="<?= e(mb_strtolower($it['titulo'])) ?>">
-        <div class="portada portada-<?= e($it['tipo']) ?>">
-            <span class="portada-inicial" aria-hidden="true"><?= e(mb_substr($it['titulo'], 0, 1)) ?></span>
-            <span class="portada-tipo"><?= e(TIPO_UNO[$it['tipo']]) ?></span>
-        </div>
+        <?= portada_html($it) ?>
         <div class="tile-info">
             <h3><?= e($it['titulo']) ?></h3>
             <p class="meta"><?= e($it['anio']) ?> · <?= e(generos_texto($it)) ?></p>

@@ -1,4 +1,5 @@
 <?php
+// Los bucles del menú usan variables $nav_* para no pisar las de la página que lo incluye (p. ej. $id).
 // Variables que puede definir cada página antes de incluir este archivo:
 //   $titulo   -> título de la pestaña
 //   $pagina   -> id de la página activa en el nav
@@ -41,11 +42,11 @@ $enlaces_admin = [
         <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-enlaces">Menú</button>
         <ul class="nav-enlaces" id="nav-enlaces">
             <?php if ($nav_modo === 'app'): ?>
-                <?php foreach ($enlaces_app as $id => [$url, $texto]): ?>
-                <li><a href="<?= $url ?>"<?= $pagina === $id ? ' class="activo" aria-current="page"' : '' ?>><?= $texto ?></a></li>
+                <?php foreach ($enlaces_app as $nav_id => [$nav_url, $nav_texto]): ?>
+                <li><a href="<?= $nav_url ?>"<?= $pagina === $nav_id ? ' class="activo" aria-current="page"' : '' ?>><?= $nav_texto ?></a></li>
                 <?php endforeach; ?>
-                <?php if (esAdmin()): foreach ($enlaces_admin as $id => [$url, $texto]): ?>
-                <li><a href="<?= $url ?>"<?= $pagina === $id ? ' class="activo" aria-current="page"' : '' ?>><?= $texto ?></a></li>
+                <?php if (esAdmin()): foreach ($enlaces_admin as $nav_id => [$nav_url, $nav_texto]): ?>
+                <li><a href="<?= $nav_url ?>"<?= $pagina === $nav_id ? ' class="activo" aria-current="page"' : '' ?>><?= $nav_texto ?></a></li>
                 <?php endforeach; endif; ?>
                 <li class="nav-fin nav-usuario">
                     <?= e($_SESSION['nombre'] ?? '') ?>
