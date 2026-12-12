@@ -120,6 +120,8 @@ textarea { resize: vertical; min-height: 120px; }
 .portada-anime { background: linear-gradient(160deg, var(--texto) 0%, var(--naranja-claro) 100%); color: #000; }
 .portada-novela_visual { background: linear-gradient(160deg, #3d1f00 0%, #000 100%); color: var(--naranja-claro); }
 .tile-info { display: grid; gap: .2rem; }
+.tile-info .descripcion { color: var(--apagado); font-size: .875rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin-top: .35rem; }
+.tile-info .descripcion-completa { display: block; -webkit-line-clamp: unset; overflow: visible; }
 .tile-info .opinion { color: #c4c4c4; font-size: .9rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin-top: .35rem; }
 .tile-acciones { display: flex; gap: 1rem; margin-top: .5rem; font-size: .9rem; }
 .vacio { text-align: center; padding: 4rem 1rem; border: 1px dashed #444; border-radius: var(--radio); }

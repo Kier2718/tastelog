@@ -1,11 +1,11 @@
 <?php
 // Consultas a PostgreSQL. Devuelven filas con el formato que esperan tile() y resumen():
-// id, tipo, titulo, anio, generos (lista de textos), portada, nota, fecha, opinion.
+// id, tipo, titulo, anio, generos (lista de textos), portada, descripcion, nota, fecha, opinion.
 
 // Todas las reseñas de un usuario, la más reciente primero.
 function items_usuario(PDO $pdo, int $usuarioId): array {
     $s = $pdo->prepare(
-        'SELECT r.id, r.titulo_id, t.tipo::text AS tipo, t.titulo, t.anio, to_json(t.generos) AS generos, t.portada,
+        'SELECT r.id, r.titulo_id, t.tipo::text AS tipo, t.titulo, t.anio, to_json(t.generos) AS generos, t.portada, t.descripcion,
                 r.nota, r.fecha, COALESCE(r.opinion, \'\') AS opinion
            FROM resenas r
            JOIN titulos t ON t.id = r.titulo_id
@@ -19,7 +19,7 @@ function items_usuario(PDO $pdo, int $usuarioId): array {
 // Una reseña, solo si pertenece al usuario (así nadie edita la reseña de otro cambiando el id).
 function resena_usuario(PDO $pdo, int $usuarioId, int $resenaId): ?array {
     $s = $pdo->prepare(
-        'SELECT r.id, r.titulo_id, t.tipo::text AS tipo, t.titulo, t.anio, to_json(t.generos) AS generos, t.portada,
+        'SELECT r.id, r.titulo_id, t.tipo::text AS tipo, t.titulo, t.anio, to_json(t.generos) AS generos, t.portada, t.descripcion,
                 r.nota, r.fecha, COALESCE(r.opinion, \'\') AS opinion
            FROM resenas r
            JOIN titulos t ON t.id = r.titulo_id
@@ -40,7 +40,7 @@ function resena_id_de_titulo(PDO $pdo, int $usuarioId, int $tituloId): ?int {
 
 // Un título del catálogo por id.
 function titulo_catalogo(PDO $pdo, int $tituloId): ?array {
-    $s = $pdo->prepare('SELECT id, tipo::text AS tipo, titulo, anio, to_json(generos) AS generos, portada FROM titulos WHERE id = ?');
+    $s = $pdo->prepare('SELECT id, tipo::text AS tipo, titulo, anio, to_json(generos) AS generos, portada, descripcion FROM titulos WHERE id = ?');
     $s->execute([$tituloId]);
     $f = $s->fetch(PDO::FETCH_ASSOC);
     return $f ? fila_titulo($f) : null;
@@ -51,7 +51,7 @@ function titulo_catalogo(PDO $pdo, int $tituloId): ?array {
 function buscar_catalogo(PDO $pdo, string $tipo, string $q, int $limite = 24): array {
     $like = '%' . strtr($q, ['\\' => '\\\\', '%' => '\\%', '_' => '\\_']) . '%';
     $s = $pdo->prepare(
-        'SELECT id, tipo::text AS tipo, titulo, anio, to_json(generos) AS generos, portada
+        'SELECT id, tipo::text AS tipo, titulo, anio, to_json(generos) AS generos, portada, descripcion
            FROM titulos
           WHERE tipo = ?::tipo_titulo AND titulo ILIKE ?
           ORDER BY (lower(titulo) = lower(?)) DESC, titulo
@@ -65,6 +65,7 @@ function fila_titulo(array $f): array {
     return [
         'id' => (int)$f['id'], 'tipo' => $f['tipo'], 'titulo' => $f['titulo'],
         'anio' => (int)$f['anio'], 'generos' => json_decode($f['generos'], true) ?: [], 'portada' => $f['portada'] ?? null,
+        'descripcion' => (string)($f['descripcion'] ?? ''),
     ];
 }
 
@@ -91,13 +92,13 @@ function parsear_generos(string $texto): array {
 
 // Inserta un título en el catálogo y devuelve su id.
 // Lanza PDOException con código 23505 si ya existe (mismo tipo, título y año).
-function crear_titulo(PDO $pdo, string $tipo, string $titulo, int $anio, array $generos, ?string $portada): int {
+function crear_titulo(PDO $pdo, string $tipo, string $titulo, int $anio, array $generos, ?string $portada, ?string $descripcion = null): int {
     $s = $pdo->prepare(
-        'INSERT INTO titulos (tipo, titulo, anio, generos, portada)
-         VALUES (?::tipo_titulo, ?, ?, ARRAY(SELECT jsonb_array_elements_text(?::jsonb))::varchar(60)[], ?)
+        'INSERT INTO titulos (tipo, titulo, anio, generos, portada, descripcion)
+         VALUES (?::tipo_titulo, ?, ?, ARRAY(SELECT jsonb_array_elements_text(?::jsonb))::varchar(60)[], ?, ?)
          RETURNING id'
     );
-    $s->execute([$tipo, $titulo, $anio, json_encode($generos, JSON_UNESCAPED_UNICODE), $portada]);
+    $s->execute([$tipo, $titulo, $anio, json_encode($generos, JSON_UNESCAPED_UNICODE), $portada, $descripcion]);
     return (int)$s->fetchColumn();
 }
 

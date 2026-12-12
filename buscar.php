@@ -48,6 +48,7 @@ $resultados = $q !== '' ? buscar_catalogo($pdo, $tipo, $q) : []; // catálogo pr
             <div class="tile-info">
                 <h3><?= e($it['titulo']) ?></h3>
                 <p class="meta"><?= e($it['anio']) ?> · <?= e(generos_texto($it)) ?></p>
+                <?php if ($it['descripcion'] !== ''): ?><p class="descripcion"><?= e($it['descripcion']) ?></p><?php endif; ?>
                 <a class="boton boton-chico" href="resena.php?tipo=<?= e($it['tipo']) ?>&amp;externo=<?= (int)$it['id'] ?>">Agregar a mi lista</a>
             </div>
         </article>

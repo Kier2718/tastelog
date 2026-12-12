@@ -36,6 +36,11 @@ include 'includes/header.php';
         <span class="ayuda">Separa varios géneros con comas. Ejemplo: Acción, Ciencia ficción.</span>
     </div>
     <div class="campo">
+        <label for="descripcion">Descripción</label>
+        <textarea id="descripcion" name="descripcion" maxlength="1000"></textarea>
+        <span class="ayuda">Opcional. Una sinopsis breve. Máximo 1000 caracteres.</span>
+    </div>
+    <div class="campo">
         <label for="portada">Dirección de la portada</label>
         <input type="text" id="portada" name="portada" maxlength="500">
         <span class="ayuda">Opcional. Pega el enlace de una imagen.</span>

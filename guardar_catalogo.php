@@ -14,10 +14,11 @@ $titulo  = $_POST['titulo'] ?? '';
 $anio    = $_POST['anio'] ?? '';
 $generos = $_POST['generos'] ?? '';
 $portada = $_POST['portada'] ?? '';
+$descripcion = $_POST['descripcion'] ?? '';
 
 $volver = function (string $msg): void { flash('error', $msg); header('Location: catalogo.php'); exit; };
 
-if (!is_string($tipo) || !is_string($titulo) || !is_string($anio) || !is_string($generos) || !is_string($portada)) {
+if (!is_string($tipo) || !is_string($titulo) || !is_string($anio) || !is_string($generos) || !is_string($portada) || !is_string($descripcion)) {
     $volver('Datos inválidos.');
 }
 if (!isset(TIPOS[$tipo])) $volver('Elige un tipo válido.');
@@ -31,6 +32,10 @@ if ($anio === false) $volver('Escribe un año de 4 dígitos.');
 $lista = parsear_generos($generos);
 if (!$lista) $volver('Escribe al menos un género (máximo 60 caracteres cada uno).');
 
+$descripcion = trim($descripcion);
+if (mb_strlen($descripcion, 'UTF-8') > 1000) $volver('La descripción puede tener máximo 1000 caracteres.');
+$descripcion = $descripcion === '' ? null : $descripcion;
+
 $portada = trim($portada);
 if ($portada === '') {
     $portada = null;
@@ -39,7 +44,7 @@ if ($portada === '') {
 }
 
 try {
-    crear_titulo($pdo, $tipo, $titulo, $anio, $lista, $portada);
+    crear_titulo($pdo, $tipo, $titulo, $anio, $lista, $portada, $descripcion);
 } catch (PDOException $ex) {
     if ($ex->getCode() === '23505') $volver('Ese título ya existe en el catálogo (mismo tipo y año).');
     error_log('guardar_catalogo: ' . $ex->getMessage());

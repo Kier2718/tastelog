@@ -13,6 +13,7 @@ function tile(array $it, bool $acciones = true): void { ?>
         <div class="tile-info">
             <h3><?= e($it['titulo']) ?></h3>
             <p class="meta"><?= e($it['anio']) ?> · <?= e(generos_texto($it)) ?></p>
+            <?php if (!empty($it['descripcion'])): ?><p class="descripcion"><?= e($it['descripcion']) ?></p><?php endif; ?>
             <?= estrellas((int)$it['nota']) ?>
             <?php if (!empty($it['opinion'])): ?><p class="opinion"><?= e($it['opinion']) ?></p><?php endif; ?>
             <?php if ($acciones): ?>
