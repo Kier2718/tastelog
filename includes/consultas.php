@@ -88,3 +88,32 @@ function parsear_generos(string $texto): array {
     }
     return array_values($vistos);
 }
+
+// Inserta un título en el catálogo y devuelve su id.
+// Lanza PDOException con código 23505 si ya existe (mismo tipo, título y año).
+function crear_titulo(PDO $pdo, string $tipo, string $titulo, int $anio, array $generos, ?string $portada): int {
+    $s = $pdo->prepare(
+        'INSERT INTO titulos (tipo, titulo, anio, generos, portada)
+         VALUES (?::tipo_titulo, ?, ?, ARRAY(SELECT jsonb_array_elements_text(?::jsonb))::varchar(60)[], ?)
+         RETURNING id'
+    );
+    $s->execute([$tipo, $titulo, $anio, json_encode($generos, JSON_UNESCAPED_UNICODE), $portada]);
+    return (int)$s->fetchColumn();
+}
+
+// Crea la reseña de un usuario para un título y devuelve su id.
+// Lanza PDOException con código 23505 si ya lo reseñó, o 23503 si el título no existe.
+function crear_resena(PDO $pdo, int $usuarioId, int $tituloId, int $nota, ?string $opinion, string $fecha): int {
+    $s = $pdo->prepare(
+        'INSERT INTO resenas (usuario_id, titulo_id, nota, opinion, fecha) VALUES (?, ?, ?, ?, ?) RETURNING id'
+    );
+    $s->execute([$usuarioId, $tituloId, $nota, $opinion, $fecha]);
+    return (int)$s->fetchColumn();
+}
+
+// Actualiza nota, opinión y fecha de una reseña, solo si es del usuario. Devuelve true si se modificó una fila.
+function actualizar_resena(PDO $pdo, int $usuarioId, int $resenaId, int $nota, ?string $opinion, string $fecha): bool {
+    $s = $pdo->prepare('UPDATE resenas SET nota = ?, opinion = ?, fecha = ? WHERE id = ? AND usuario_id = ?');
+    $s->execute([$nota, $opinion, $fecha, $resenaId, $usuarioId]);
+    return $s->rowCount() === 1;
+}

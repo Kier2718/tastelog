@@ -26,11 +26,13 @@ CREATE TABLE titulos (
     id         BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     tipo       tipo_titulo  NOT NULL,
     titulo     VARCHAR(200) NOT NULL,
+	sinopsis   TEXT,
     anio       SMALLINT     CHECK (anio BETWEEN 1000 AND 9999),
-    generos    VARCHAR(60)[] NOT NULL
-    portada    VARCHAR(500),
+    generos    VARCHAR(60)[],
+	portada    VARCHAR(500),
     creado_en  TIMESTAMPTZ  NOT NULL DEFAULT now()
 );
+
 
 -- Evita duplicados en el catálogo (mismo tipo, título y año, sin distinguir mayúsculas)
 CREATE UNIQUE INDEX titulos_unico_uq ON titulos (tipo, lower(titulo), anio);
