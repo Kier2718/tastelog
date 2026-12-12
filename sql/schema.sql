@@ -49,3 +49,16 @@ CREATE TABLE resenas (
 );
 
 CREATE INDEX resenas_usuario_idx ON resenas (usuario_id, fecha DESC);
+
+-- ---------------------------------------------------------------------------
+-- Enlace de solo lectura para compartir la lista (compartir.php / compartido.php)
+-- Un usuario tiene como máximo un enlace: regenerar cambia el token, revocar lo desactiva.
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS enlaces_compartidos (
+    id          BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    usuario_id  BIGINT       NOT NULL UNIQUE REFERENCES usuarios(id) ON DELETE CASCADE,
+    token       CHAR(32)     NOT NULL UNIQUE CHECK (token ~ '^[0-9a-f]{32}$'),   -- bin2hex(random_bytes(16))
+    activo      BOOLEAN      NOT NULL DEFAULT TRUE,
+    creado_en   TIMESTAMPTZ  NOT NULL DEFAULT now(),
+    revocado_en TIMESTAMPTZ
+);

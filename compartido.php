@@ -1,12 +1,26 @@
 <?php
 // Vista pública de solo lectura: compartido.php?t=TOKEN
+require_once __DIR__ . '/includes/seguridad.php';
+require_once __DIR__ . '/includes/conexion.php';
+require_once __DIR__ . '/includes/consultas.php';
+
+$token = $_GET['t'] ?? '';
+$dueno = is_string($token) ? dueno_por_token($pdo, $token) : null;
+$valido = $dueno !== null;
+
+// Es contenido privado de otra persona: sin caché, sin indexar y sin filtrar el enlace por Referer.
+header('Cache-Control: no-store');
+header('X-Robots-Tag: noindex, nofollow');
+header('Referrer-Policy: no-referrer');
+if (!$valido) http_response_code(404);
+
 $titulo = 'Perfil compartido'; $nav_modo = 'publico';
 include 'includes/header.php';
-$token = $_GET['t'] ?? '';
-$valido = true; // TODO: comprobar $token contra la base de datos (y que no esté revocado)
-$nombre = 'Gerson';
-$items = []; // TODO: buscar al dueño del token y usar items_usuario($pdo, $duenoId)
-$r = resumen($items);
+if ($valido) {
+    $nombre = $dueno['nombre'];
+    $items = items_usuario($pdo, $dueno['id']);
+    $r = resumen($items);
+}
 ?>
 <?php if (!$valido): ?>
     <div class="vacio">
@@ -23,10 +37,10 @@ $r = resumen($items);
         </div>
     </div>
 
-    <?php bloque_resumen($r); ?>
+    <?php if ($items): ?>
+    <?php bloque_resumen($r, false); ?>
 
     <h2>Toda su lista</h2>
-    <?php if ($items): ?>
     <div class="grilla">
         <?php foreach ($items as $it) tile($it, false); ?>
     </div>

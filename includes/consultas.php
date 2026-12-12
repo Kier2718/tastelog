@@ -130,3 +130,56 @@ function actualizar_resena(PDO $pdo, int $usuarioId, int $resenaId, int $nota, ?
     $s->execute([$nota, $opinion, $fecha, $resenaId, $usuarioId]);
     return $s->rowCount() === 1;
 }
+
+// ---------------------------------------------------------------------------
+// Enlace compartido de solo lectura
+// ---------------------------------------------------------------------------
+
+// Enlace del usuario: ['token' => ..., 'activo' => bool], o null si nunca generó uno.
+function enlace_usuario(PDO $pdo, int $usuarioId): ?array {
+    $s = $pdo->prepare('SELECT token, activo FROM enlaces_compartidos WHERE usuario_id = ?');
+    $s->execute([$usuarioId]);
+    $f = $s->fetch(PDO::FETCH_ASSOC);
+    return $f ? ['token' => trim($f['token']), 'activo' => (bool)$f['activo']] : null;
+}
+
+// Crea el enlace del usuario o, si ya tenía uno, le pone un token nuevo y lo reactiva
+// (el token anterior deja de funcionar). Devuelve el token nuevo.
+function generar_enlace(PDO $pdo, int $usuarioId): string {
+    $token = bin2hex(random_bytes(16));
+    $s = $pdo->prepare(
+        'INSERT INTO enlaces_compartidos (usuario_id, token) VALUES (?, ?)
+         ON CONFLICT (usuario_id) DO UPDATE
+            SET token = EXCLUDED.token, activo = TRUE, creado_en = now(), revocado_en = NULL'
+    );
+    $s->execute([$usuarioId, $token]);
+    return $token;
+}
+
+// Desactiva el enlace. Devuelve false si el usuario no tenía uno activo.
+function revocar_enlace(PDO $pdo, int $usuarioId): bool {
+    $s = $pdo->prepare('UPDATE enlaces_compartidos SET activo = FALSE, revocado_en = now() WHERE usuario_id = ? AND activo');
+    $s->execute([$usuarioId]);
+    return $s->rowCount() > 0;
+}
+
+// Dueño de un token vigente (['id', 'nombre']), o null si no existe, está revocado o la cuenta está deshabilitada.
+function dueno_por_token(PDO $pdo, string $token): ?array {
+    if (!preg_match('/^[0-9a-f]{32}$/', $token)) return null;
+    $s = $pdo->prepare(
+        'SELECT u.id, u.nombre
+           FROM enlaces_compartidos c JOIN usuarios u ON u.id = c.usuario_id
+          WHERE c.token = ? AND c.activo AND u.estado = 1'
+    );
+    $s->execute([$token]);
+    $f = $s->fetch(PDO::FETCH_ASSOC);
+    return $f ? ['id' => (int)$f['id'], 'nombre' => $f['nombre']] : null;
+}
+
+// URL pública del enlace, armada con el host y la carpeta desde donde se sirve la app.
+function url_compartido(string $token): string {
+    $https = es_https();
+    $dir = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '')), '/');
+    return ($https ? 'https' : 'http') . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . $dir . '/compartido.php?t=' . $token;
+}
+

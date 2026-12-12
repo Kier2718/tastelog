@@ -1,0 +1,8 @@
+.git
+.gitignore
+*.patch
+sql
+includes/config.local.php
+Dockerfile
+.dockerignore
+render.yaml

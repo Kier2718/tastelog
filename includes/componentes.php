@@ -48,11 +48,11 @@ function tile(array $it, bool $acciones = true): void { ?>
     </article>
 <?php }
 
-function bloque_resumen(array $r): void { ?>
+function bloque_resumen(array $r, bool $propio = true): void { ?>
     <section class="resumen">
         <div class="nota-grande">
             <span class="nota-numero"><?= number_format($r['promedio'], 1) ?></span>
-            <span class="nota-texto">de 5 es tu promedio en <?= (int)$r['total'] ?> títulos</span>
+            <span class="nota-texto">de 5 es <?= $propio ? 'tu' : 'su' ?> promedio en <?= (int)$r['total'] ?> títulos</span>
         </div>
         <ul class="conteos">
             <?php foreach (TIPOS as $k => $nombre): ?>
@@ -62,7 +62,7 @@ function bloque_resumen(array $r): void { ?>
     </section>
     <section class="dos-col">
         <div>
-            <h2>Tus favoritos</h2>
+            <h2><?= $propio ? 'Tus favoritos' : 'Sus favoritos' ?></h2>
             <ol class="top-lista">
                 <?php foreach ($r['favoritos'] as $f): ?>
                 <li><span class="top-titulo"><?= e($f['titulo']) ?></span>
@@ -72,7 +72,7 @@ function bloque_resumen(array $r): void { ?>
             </ol>
         </div>
         <div>
-            <h2>Géneros que más repites</h2>
+            <h2><?= $propio ? 'Géneros que más repites' : 'Géneros que más repite' ?></h2>
             <?php $max = max($r['generos'] ?: [1]); foreach ($r['generos'] as $g => $n): ?>
             <div class="barra-fila">
                 <span><?= e($g) ?></span>

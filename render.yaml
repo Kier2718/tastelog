@@ -1,0 +1,11 @@
+# Blueprint de Render: crea el servicio web con Docker en el plan gratuito.
+# DATABASE_URL (la cadena de conexión de Neon) se escribe a mano en el panel de Render.
+services:
+  - type: web
+    name: tastelog
+    runtime: docker
+    plan: free
+    healthCheckPath: /login.php
+    envVars:
+      - key: DATABASE_URL
+        sync: false

@@ -2,11 +2,17 @@
 // Sesión, CSRF, permisos y escape de salida. Se incluye ANTES de cualquier HTML.
 const ROLES_VALIDOS = ['administrador', 'usuario'];
 
+// ¿La petición llegó por HTTPS? Detrás de un proxy (Render, etc.) el servidor ve HTTP y el proxy avisa con X-Forwarded-Proto.
+function es_https(): bool {
+    return (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || strtolower($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
+}
+
 if (session_status() === PHP_SESSION_NONE) {
     ini_set('session.use_strict_mode', '1');
     session_set_cookie_params([
         'lifetime' => 0, 'path' => '/',
-        'secure'   => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+        'secure'   => es_https(),
         'httponly' => true, 'samesite' => 'Lax',
     ]);
     session_start();

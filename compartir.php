@@ -1,12 +1,13 @@
 <?php
 require_once __DIR__ . '/includes/seguridad.php';
 require_once __DIR__ . '/includes/conexion.php';
+require_once __DIR__ . '/includes/consultas.php';
 exigirRol($pdo, ['administrador', 'usuario']);
 $titulo = 'Compartir'; $pagina = 'compartir'; $nav_modo = 'app';
 include 'includes/header.php';
-$activo = true; // TODO: leer de la base de datos si el usuario tiene un token vigente
-$token = 'f3a9c1d27be84a60'; // TODO: bin2hex(random_bytes(16)) al generar
-$url = 'http://localhost/tastelog/compartido.php?t=' . $token;
+$enlace = enlace_usuario($pdo, (int)$_SESSION['usuario_id']);
+$activo = $enlace !== null && $enlace['activo'];
+$url = $activo ? url_compartido($enlace['token']) : '';
 ?>
 <div class="pagina-cab">
     <div>
@@ -17,7 +18,7 @@ $url = 'http://localhost/tastelog/compartido.php?t=' . $token;
 
 <section class="panel">
     <h2>Enlace de solo lectura</h2>
-    <p class="estado<?= $activo ? '' : ' inactivo' ?>"><?= $activo ? 'Enlace activo' : 'Enlace revocado' ?></p>
+    <p class="estado<?= $activo ? '' : ' inactivo' ?>"><?= $activo ? 'Enlace activo' : ($enlace ? 'Enlace revocado' : 'Sin enlace') ?></p>
     <?php if ($activo): ?>
     <div class="enlace-fila">
         <input type="text" id="enlace" value="<?= e($url) ?>" readonly aria-label="Enlace para compartir">
@@ -28,7 +29,7 @@ $url = 'http://localhost/tastelog/compartido.php?t=' . $token;
         <button class="boton boton-peligro" type="button" data-abrir-dialogo="dlg-revocar">Revocar enlace</button>
     </div>
     <?php else: ?>
-    <p>Nadie puede ver tu perfil ahora mismo. Genera un enlace nuevo cuando quieras compartirlo.</p>
+    <p>Nadie puede ver tu perfil ahora mismo. Genera un enlace <?= $enlace ? 'nuevo ' : '' ?>cuando quieras compartirlo.</p>
     <form action="generar_enlace.php" method="post" style="margin-top:1rem">
         <input type="hidden" name="csrf" value="<?= e(tokenCsrf()) ?>"><button class="boton" type="submit">Generar enlace</button></form>
     <?php endif; ?>
