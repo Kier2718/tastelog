@@ -3,6 +3,15 @@
 // Géneros de un título como texto: "Acción, Ciencia ficción"
 function generos_texto(array $it): string { return implode(', ', $it['generos']); }
 
+// Clave de un género para filtrar: minúsculas, sin caracteres invisibles y con espacios colapsados.
+// Se usa tanto en el <option> del filtro como en data-generos de cada tarjeta, así ambos lados
+// salen del MISMO cálculo y el JS solo compara cadenas exactas.
+function clave_genero(string $g): string {
+    $g = preg_replace('/[\p{Cf}]+/u', '', $g) ?? $g;
+    $g = preg_replace('/[\s\x{00A0}]+/u', ' ', $g) ?? $g;
+    return mb_strtolower(trim($g));
+}
+
 // Portada de un título: recuadro con la inicial y, si hay enlace, la imagen encima.
 // Si la imagen no carga, app.js la quita y queda la inicial.
 function portada_html(array $it): string {
@@ -20,7 +29,7 @@ function portada_html(array $it): string {
 
 function tile(array $it, bool $acciones = true): void { ?>
     <article class="tile" data-tipo="<?= e($it['tipo']) ?>" data-nota="<?= (int)$it['nota'] ?>"
-             data-generos="<?= e(json_encode($it['generos'], JSON_UNESCAPED_UNICODE)) ?>" data-titulo="<?= e(mb_strtolower($it['titulo'])) ?>">
+             data-generos="<?= e(json_encode(array_values(array_unique(array_map('clave_genero', $it['generos']))), JSON_UNESCAPED_UNICODE)) ?>" data-titulo="<?= e(mb_strtolower($it['titulo'])) ?>">
         <?= portada_html($it) ?>
         <div class="tile-info">
             <h3><?= e($it['titulo']) ?></h3>

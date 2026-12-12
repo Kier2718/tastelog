@@ -8,7 +8,7 @@ include 'includes/header.php';
 $items = items_usuario($pdo, (int)$_SESSION['usuario_id']);
 // Géneros únicos (sin distinguir mayúsculas), ordenados; la clave es el valor que usa el filtro.
 $generos = [];
-foreach ($items as $it) foreach ($it['generos'] as $g) $generos[mb_strtolower($g)] ??= $g;
+foreach ($items as $it) foreach ($it['generos'] as $g) $generos[clave_genero($g)] ??= $g;
 uasort($generos, 'strcasecmp');
 ?>
 <div class="pagina-cab">

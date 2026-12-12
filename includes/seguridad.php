@@ -17,6 +17,13 @@ function e($valor): string {
     return htmlspecialchars((string)$valor, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
+// URL de un asset con ?v=<fecha de modificación>: al cambiar el archivo el navegador lo vuelve a descargar
+// (evita que un app.js/style.css viejo en caché rompa filtros que ya se corrigieron en el servidor).
+function asset(string $ruta): string {
+    $f = __DIR__ . '/../' . $ruta;
+    return $ruta . (is_file($f) ? '?v=' . filemtime($f) : '');
+}
+
 function logueado(): bool { return !empty($_SESSION['usuario_id']); }
 // Solo para mostrar u ocultar opciones. El permiso real lo decide exigirRol() en el servidor.
 function esAdmin(): bool { return ($_SESSION['rol'] ?? '') === 'administrador'; }

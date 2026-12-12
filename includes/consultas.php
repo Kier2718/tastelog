@@ -66,7 +66,7 @@ function buscar_catalogo(PDO $pdo, string $tipo, string $q, int $limite = 24): a
 function limpiar_generos($lista): array {
     $vistos = [];
     foreach ((array)$lista as $g) {
-        $g = trim(preg_replace('/[\s\x{00A0}]+/u', ' ', (string)$g));
+        $g = trim(preg_replace('/[\s\x{00A0}]+/u', ' ', preg_replace('/[\p{Cf}]+/u', '', (string)$g)));
         if ($g === '') continue;
         $vistos[mb_strtolower($g)] ??= $g;
     }

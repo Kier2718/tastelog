@@ -20,16 +20,16 @@ document.addEventListener('DOMContentLoaded', () => {
         const vacio = document.getElementById('sin-resultados');
         let tipo = 'todos';
 
-        // Normaliza para comparar: sin espacios sobrantes (incluye nbsp) y sin distinguir mayúsculas.
-        const norm = x => String(x).replace(/\s+/g, ' ').trim().toLowerCase();
+        // data-generos y el valor del <select> ya vienen normalizados desde el servidor (clave_genero),
+        // así que aquí solo se comparan cadenas exactas.
         const tieneGenero = (t, g) => {
-            try { return JSON.parse(t.dataset.generos || '[]').some(x => norm(x) === g); }
+            try { const l = JSON.parse(t.dataset.generos || '[]'); return Array.isArray(l) && l.includes(g); }
             catch { return false; }
         };
 
         const aplicar = () => {
             const q = (buscar.value || '').trim().toLowerCase();
-            const g = genero ? norm(genero.value) : '';
+            const g = genero ? genero.value : '';
             let visibles = 0;
             tiles.forEach(t => {
                 const ok = (tipo === 'todos' || t.dataset.tipo === tipo)
@@ -46,7 +46,14 @@ document.addEventListener('DOMContentLoaded', () => {
             chips.forEach(x => x.setAttribute('aria-pressed', x === c));
             aplicar();
         }));
-        [buscar, nota, genero].forEach(el => el && el.addEventListener('input', aplicar));
+        [buscar, nota, genero].forEach(el => {
+            if (!el) return;
+            el.addEventListener('input', aplicar);
+            el.addEventListener('change', aplicar);
+        });
+        // El navegador puede restaurar los filtros al recargar o volver atrás: se aplican al cargar.
+        aplicar();
+        window.addEventListener('pageshow', aplicar);
     }
 
     // Copiar enlace

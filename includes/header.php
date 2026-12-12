@@ -31,8 +31,8 @@ $enlaces_admin = [
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/style.css">
-    <script src="assets/js/app.js" defer></script>
+    <link rel="stylesheet" href="<?= e(asset('assets/css/style.css')) ?>">
+    <script src="<?= e(asset('assets/js/app.js')) ?>" defer></script>
 </head>
 <body>
 <a class="salto" href="#contenido">Saltar al contenido</a>
